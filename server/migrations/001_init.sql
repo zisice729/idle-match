@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS items (
   condition_level ENUM('全新','九成新','八成新及以下','需维修') NULL,
   summary         VARCHAR(200) NULL COMMENT 'LLM 生成摘要',
   embedding       JSON NULL COMMENT 'summary 向量',
-  tag_status      ENUM('extracted','pending_manual','manual_fixed') NOT NULL DEFAULT 'pending_extract',
+  tag_status      ENUM('extracted','pending_manual','manual_fixed') NOT NULL DEFAULT 'pending_manual',
   created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   INDEX idx_status_created (status, created_at),
