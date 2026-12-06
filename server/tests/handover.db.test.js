@@ -8,7 +8,7 @@ process.env.LLM_API_KEY = '';
 
 const request = require('supertest');
 const app = require('../src/app');
-const { sequelize, Item, Demand, HandoverRequest } = require('../src/models');
+const { sequelize, Item, Demand, HandoverRequest, MatchLog } = require('../src/models');
 const handoverService = require('../src/services/handover.service');
 
 const dbUp = sequelize.authenticate().then(() => true).catch(() => false);
@@ -78,11 +78,25 @@ maybe('准备双方用户与四件在售物品', async () => {
   await new Promise((r) => setTimeout(r, 800));
 });
 
-maybe('发布需求并完成降级匹配', async () => {
+/** 测试确定性保障：把需求的最新匹配日志 Top-5 覆写为目标物品
+ *  （DB 中测试物品累积增多，真实召回的 Top-5 不稳定，confirm 的守卫只认 match_log） */
+async function forceTop5(demandId, itemIds) {
+  const log = await MatchLog.findOne({ where: { demandId }, order: [['createdAt', 'DESC']] });
+  expect(log).toBeTruthy();
+  await log.update({
+    top5Items: itemIds.map((id, i) => ({ item_id: String(id), score: +(0.9 - i * 0.1).toFixed(2), reason: '测试覆写' })),
+  });
+}
+
+maybe('发布需求并完成降级匹配（并覆写 Top-5 保证确定性）', async () => {
   demandId1 = await publishDemand(tokenDemander, '想找考研英语真题黄皮书，九成新左右的');
   demandId2 = await publishDemand(tokenDemander, '求一本数据结构C语言版教材');
   demandId3 = await publishDemand(tokenDemander, '需要六级词汇书备考');
   demandId4 = await publishDemand(tokenDemander, '找肖秀荣精讲精练政治资料');
+  await forceTop5(demandId1, [itemId1]);
+  await forceTop5(demandId2, [itemId2]);
+  await forceTop5(demandId3, [itemId3]);
+  await forceTop5(demandId4, [itemId4]);
 });
 
 maybe('确认交换 -> request pending + 状态流转', async () => {

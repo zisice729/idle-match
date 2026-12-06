@@ -160,7 +160,27 @@ const HandoverRecord = sequelize.define(
   { tableName: 'handover_records', createdAt: false, updatedAt: false }
 );
 
-const db = { sequelize, User, Item, Demand, LlmCallLog, MatchLog, LowQualityMatch, HandoverRequest, HandoverRecord };
+const TagDictionary = sequelize.define(
+  'TagDictionary',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    tagType: {
+      type: DataTypes.ENUM('category', 'condition', 'scenario', 'attribute_key', 'attribute_value'),
+      allowNull: false,
+      field: 'tag_type',
+    },
+    canonicalValue: { type: DataTypes.STRING(64), allowNull: false, field: 'canonical_value' },
+    aliases: { type: DataTypes.JSON, allowNull: true },
+    source: { type: DataTypes.ENUM('llm', 'manual'), allowNull: false, defaultValue: 'manual' },
+    hitCount: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, defaultValue: 0, field: 'hit_count' },
+  },
+  { tableName: 'tag_dictionary', updatedAt: false }
+);
+
+const db = {
+  sequelize, User, Item, Demand, LlmCallLog, MatchLog, LowQualityMatch,
+  HandoverRequest, HandoverRecord, TagDictionary,
+};
 
 // 关联
 User.hasMany(Item, { foreignKey: 'userId' });

@@ -65,6 +65,33 @@ const handoverDecideSchema = z
     }
   });
 
+const adminPageSchema = pageSchema.partial().extend({
+  degradedOnly: z.boolean().optional(),
+  scene: z.enum(['extraction', 'ranking', 'embedding']).optional(),
+  keyword: z.string().trim().max(64).optional(),
+});
+
+const adminUpdateTagSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  canonicalValue: z.string().trim().min(1).max(64).optional(),
+  aliases: z.array(z.string().trim().min(1).max(64)).max(20).optional(),
+  mergeIntoId: z.coerce.number().int().positive().optional(),
+});
+
+const adminFixTagsSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  category: z.string().trim().max(32).optional(),
+  conditionLevel: z.enum(['全新', '九成新', '八成新及以下', '需维修']).optional(),
+  scenarios: z.array(z.string().trim().max(64)).max(10).optional(),
+  attributes: z.record(z.string().trim().max(64), z.string().trim().max(128)).optional(),
+  summary: z.string().trim().max(200).optional(),
+});
+
+const adminUserStatusSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  status: z.enum(['active', 'banned']),
+});
+
 module.exports = {
   idSchema,
   pageSchema,
@@ -76,4 +103,8 @@ module.exports = {
   feedbackSchema,
   handoverConfirmSchema,
   handoverDecideSchema,
+  adminPageSchema,
+  adminUpdateTagSchema,
+  adminFixTagsSchema,
+  adminUserStatusSchema,
 };

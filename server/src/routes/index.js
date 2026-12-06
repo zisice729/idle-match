@@ -8,8 +8,6 @@ router.use('/auth', require('./auth.routes'));
 router.use('/items', require('./item.routes'));
 router.use('/demands', require('./demand.routes'));
 router.use('/handovers', require('./handover.routes'));
-
-// 后续模块在此追加：
-// router.use('/admin', require('./admin.routes'));
+router.use('/admin', require('./admin.routes'));
 
 module.exports = router;
