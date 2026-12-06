@@ -70,7 +70,26 @@ const Demand = sequelize.define(
   { tableName: 'demands' }
 );
 
-const db = { sequelize, User, Item, Demand };
+const LlmCallLog = sequelize.define(
+  'LlmCallLog',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    scene: { type: DataTypes.ENUM('extraction', 'ranking', 'embedding'), allowNull: false },
+    model: { type: DataTypes.STRING(64), allowNull: false },
+    promptVersion: { type: DataTypes.STRING(16), allowNull: false, field: 'prompt_version' },
+    inputTokens: { type: DataTypes.INTEGER, allowNull: true, field: 'input_tokens' },
+    outputTokens: { type: DataTypes.INTEGER, allowNull: true, field: 'output_tokens' },
+    costMs: { type: DataTypes.INTEGER, allowNull: false, field: 'cost_ms' },
+    success: { type: DataTypes.BOOLEAN, allowNull: false },
+    attempt: { type: DataTypes.TINYINT, allowNull: false, defaultValue: 1 },
+    degraded: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'degraded' },
+    errorType: { type: DataTypes.STRING(64), allowNull: true, field: 'error_type' },
+    refId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true, field: 'ref_id' },
+  },
+  { tableName: 'llm_call_logs', updatedAt: false }
+);
+
+const db = { sequelize, User, Item, Demand, LlmCallLog };
 
 // 关联
 User.hasMany(Item, { foreignKey: 'userId' });

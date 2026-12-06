@@ -4,6 +4,8 @@
  */
 process.env.NODE_ENV = 'test';
 process.env.LOG_LEVEL = 'silent';
+// 集成测试屏蔽真实 LLM 调用（worker 走降级路径），live 用例在 llm.live.test.js
+process.env.LLM_API_KEY = '';
 
 const request = require('supertest');
 const app = require('../src/app');

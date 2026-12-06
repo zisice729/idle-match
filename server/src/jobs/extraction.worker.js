@@ -7,14 +7,15 @@
 const { Item } = require('../models');
 const config = require('../config');
 const logger = require('../utils/logger');
+const { callLLM, llmReady, GatewayError } = require('../llm/gateway');
+const extractionPrompt = require('../llm/prompts/extraction.prompt');
+const { buildExtractionMessages } = extractionPrompt;
+const EXTRACTION_PROMPT_VERSION = extractionPrompt.VERSION;
+const { extractionSchema } = require('../llm/schemas/extraction.schema');
 
 const RETRY_DELAYS_MS = [30 * 1000, 2 * 60 * 1000, 10 * 60 * 1000];
-const queue = []; // itemIds
+const queue = []; // [{itemId, attempt}]
 let draining = false;
-
-function llmConfigured() {
-  return Boolean(config.llm.apiKey && config.llm.baseUrl);
-}
 
 function enqueueExtraction(itemId) {
   queue.push({ itemId, attempt: 0 });
@@ -43,22 +44,50 @@ async function processOne({ itemId }) {
   const item = await Item.findByPk(itemId);
   if (!item || item.status !== 'pending_extract') return; // 已下架/已处理则跳过
 
-  if (!llmConfigured()) {
+  if (!llmReady()) {
     // 降级：无 LLM 配置，直接上架，标签待人工补充
     await item.update({ status: 'on_sale', tagStatus: 'pending_manual' });
     logger.info({ itemId }, 'extraction degraded -> on_sale (no LLM config)');
     return;
   }
 
-  // TODO(P2): 调用 llm/gateway 提取结构化标签
-  // 成功: item.update({ category, scenarios, attributes, conditionLevel, summary, tagStatus:'extracted', status:'on_sale' })
-  // 失败: 抛出异常 -> handleFailure 重试，最终降级为 pending_manual + on_sale
-  await item.update({ status: 'on_sale' });
+  const tags = await callLLM({
+    scene: 'extraction',
+    promptVersion: EXTRACTION_PROMPT_VERSION,
+    messages: buildExtractionMessages({ title: item.title, description: item.description }),
+    schema: extractionSchema,
+    timeoutMs: config.llm.timeoutExtractionMs,
+    refId: item.id,
+  });
+
+  await item.update({
+    category: tags.category,
+    scenarios: tags.scenarios,
+    attributes: tags.attributes,
+    conditionLevel: tags.condition,
+    summary: tags.summary,
+    tagStatus: 'extracted',
+    status: 'on_sale',
+  });
+  logger.info(
+    { itemId, category: tags.category, condition: tags.condition },
+    'extraction ok -> on_sale'
+  );
+}
+
+async function degradedPublish(itemId) {
+  // 保留原始描述，标记待人工补充，照常上架
+  await Item.update(
+    { status: 'on_sale', tagStatus: 'pending_manual' },
+    { where: { id: itemId, status: 'pending_extract' } }
+  );
+  logger.warn({ itemId }, 'extraction degraded -> on_sale (pending_manual)');
 }
 
 function handleFailure(task, err) {
   const { itemId, attempt } = task;
-  logger.warn({ itemId, attempt, err: err.message }, 'extraction failed');
+  const type = err instanceof GatewayError ? err.type : 'unknown';
+  logger.warn({ itemId, attempt, type, err: err.message }, 'extraction failed');
   if (attempt < RETRY_DELAYS_MS.length) {
     const delay = RETRY_DELAYS_MS[attempt];
     setTimeout(() => {
@@ -66,22 +95,21 @@ function handleFailure(task, err) {
       setImmediate(drain);
     }, delay).unref();
   } else {
-    // 最终降级：保留原始描述，标记待人工补充，照常上架
-    Item.update(
-      { status: 'on_sale', tagStatus: 'pending_manual' },
-      { where: { id: itemId, status: 'pending_extract' } }
-    ).catch(() => {});
-    logger.error({ itemId }, 'extraction retries exhausted -> degraded');
+    degradedPublish(itemId).catch(() => {});
   }
 }
 
-/** 启动时兜底：处理服务重启遗留的 pending_extract 任务（超过 5 分钟） */
+/** 启动时兜底：处理服务重启遗留的 pending_extract 任务 */
 async function recoverStuck() {
-  if (!llmConfigured()) return;
-  const stuck = await Item.findAll({
-    where: { status: 'pending_extract' },
-    limit: 100,
-  });
+  if (!llmReady()) {
+    // 未配置 LLM 时也兜底：把卡住的物品直接降级上架
+    await Item.update(
+      { status: 'on_sale', tagStatus: 'pending_manual' },
+      { where: { status: 'pending_extract' } }
+    );
+    return;
+  }
+  const stuck = await Item.findAll({ where: { status: 'pending_extract' }, limit: 100 });
   for (const item of stuck) {
     enqueueExtraction(item.id);
   }
