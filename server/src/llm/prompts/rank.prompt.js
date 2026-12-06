@@ -1,10 +1,12 @@
 /**
- * 精排提示词 v1：需求 + 召回候选 → 每个候选匹配分数(0~1) + 一句话理由。
- * 硬约束：理由必须引用需求与物品的具体信息，禁止空泛表述。
+ * 精排提示词：v1 与 v2 两个版本，供离线评估 A/B 对比（同一 schema 输出）。
+ * v1：单步直接评分 + 理由硬约束（引用具体信息）。
+ * v2：两步策略——先分解需求要点，再逐项核对候选（分析在指令中引导，输出仍只有 JSON）。
  */
-const VERSION = 'v1';
-
-const SYSTEM = `你是校园闲置物品匹配评估器。给你一条"需求描述"和若干候选物品，评估每个候选与需求的匹配程度。
+const PROMPTS = {
+  v1: {
+    version: 'v1',
+    system: `你是校园闲置物品匹配评估器。给你一条"需求描述"和若干候选物品，评估每个候选与需求的匹配程度。
 
 输出 JSON：
 {"results": [{"item_id": 候选编号, "score": 0到1的小数, "reason": "一句话理由"}]}
@@ -18,9 +20,41 @@ const SYSTEM = `你是校园闲置物品匹配评估器。给你一条"需求描
 理由规则（最重要）：
 1. 必须引用需求原文和物品描述中的具体信息，例如：『需求要"九成新以上考研教材"，该物品为"2025版张宇高数18讲"，仅写了两章笔记，匹配』
 2. 禁止空泛表述：禁止"比较符合""基本匹配""还可以"这类没有具体信息的理由。
-3. 每个候选都要评分，一个都不能漏。`;
+3. 每个候选都要评分，一个都不能漏。`,
+  },
 
-function buildRankMessages({ demandContent, candidates }) {
+  v2: {
+    version: 'v2',
+    system: `你是校园闲置物品匹配评估器。采用"要点分解 + 逐项核对"两步法评估候选物品与需求的匹配度。
+
+第一步（内部思考，不要输出）：把需求分解为四类要点——
+①品类要求（要什么）②关键属性（品牌/版本/规格等）③成色与状态约束（如"九成新以上"）④附加要求（如"附赠品""笔记少"）。
+
+第二步：对每个候选逐项核对要点，满足的核心要点越多分越高；注意同义表达（"几乎没用过"≈"九成新"，"迷你冷藏箱"＝"小冰箱"）。
+
+输出 JSON：
+{"results": [{"item_id": 候选编号, "score": 0到1的小数, "reason": "一句话理由"}]}
+
+评分标准：
+- score >= 0.8：①②③核心要点全部满足
+- score 0.5~0.8：品类与主要属性满足，个别要点有差距
+- score 0.2~0.5：仅品类沾边
+- score < 0.2：不相关
+
+理由规则：
+1. 必须引用需求与物品的具体信息，并说明满足了哪些要点、差距是什么。
+2. 禁止空泛表述（"比较符合"等）。
+3. 每个候选都要评分，一个都不能漏。`,
+  },
+};
+
+const DEFAULT_VERSION = 'v1';
+
+/**
+ * @param {object} opts { demandContent, candidates, version }
+ */
+function buildRankMessages({ demandContent, candidates, version = DEFAULT_VERSION }) {
+  const prompt = PROMPTS[version] || PROMPTS[DEFAULT_VERSION];
   const candidateLines = candidates
     .map(
       (c, i) =>
@@ -28,9 +62,14 @@ function buildRankMessages({ demandContent, candidates }) {
     )
     .join('\n');
   return [
-    { role: 'system', content: SYSTEM },
+    { role: 'system', content: prompt.system },
     { role: 'user', content: `【需求】${demandContent}\n\n【候选物品】\n${candidateLines}\n\n请输出 JSON。` },
   ];
 }
 
-module.exports = { VERSION, SYSTEM, buildRankMessages };
+/** 校验版本号是否可用 */
+function isValidVersion(v) {
+  return Boolean(PROMPTS[v]);
+}
+
+module.exports = { PROMPTS, VERSION: DEFAULT_VERSION, buildRankMessages, isValidVersion, DEFAULT_VERSION };

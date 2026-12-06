@@ -1,0 +1,42 @@
+{
+  "meta": {
+    "name": "idle-match 离线评估标注集",
+    "version": "1.0",
+    "pool": "eval-corpus",
+    "note": "relevant 引用 corpus.js 的 item key；标注依据：需求核心要点与物品标题/描述的人工比对"
+  },
+  "samples": [
+    { "id": 1, "query": "想找考研用的高数辅导书，最好笔记少一点的", "relevant": ["calculus-18j"], "note": "同义：笔记少≈仅前两章笔记" },
+    { "id": 2, "query": "想要一本高数教材，没有笔记的", "relevant": ["calculus-tongji"], "note": "干扰项：calculus-18j有笔记" },
+    { "id": 3, "query": "线代有没有推荐的辅导讲义", "relevant": ["linear-algebra"], "note": "" },
+    { "id": 4, "query": "求考研英语真题，最近三年的不用太新", "relevant": ["english-真题"], "note": "" },
+    { "id": 5, "query": "有没有背单词的词汇书推荐", "relevant": ["english-words"], "note": "" },
+    { "id": 6, "query": "找今年最新的考研政治复习全书", "relevant": ["politics-jing"], "note": "同义：复习全书≈精讲精练" },
+    { "id": 7, "query": "刷题用的政治练习册要一本", "relevant": ["politics-1000"], "note": "" },
+    { "id": 8, "query": "六级备考真题卷子哪里有", "relevant": ["cet6-真题"], "note": "" },
+    { "id": 9, "query": "数据结构的课本有人出吗", "relevant": ["ds-严蔚敏"], "note": "" },
+    { "id": 10, "query": "数学二的历年真题解析求一本", "relevant": ["math2-真题"], "note": "" },
+    { "id": 11, "query": "宿舍学习用的护眼台灯要一个", "relevant": ["xiaomi-lamp"], "note": "" },
+    { "id": 12, "query": "想收一把无线机械键盘打游戏", "relevant": ["keyboard"], "note": "" },
+    { "id": 13, "query": "有没有便宜的游戏鼠标出", "relevant": ["mouse"], "note": "" },
+    { "id": 14, "query": "想找个降噪耳机自习用", "relevant": ["headset"], "note": "" },
+    { "id": 15, "query": "充电宝容量大一点的", "relevant": ["powerbank"], "note": "" },
+    { "id": 16, "query": "高数考试能带的科学计算器", "relevant": ["calculator"], "note": "" },
+    { "id": 17, "query": "想买二手iPad记笔记，最好带笔", "relevant": ["ipad"], "note": "" },
+    { "id": 18, "query": "床上用的小风扇有没有", "relevant": ["fan"], "note": "" },
+    { "id": 19, "query": "想找个小冰箱放饮料", "relevant": ["mini-fridge"], "note": "同义陷阱：物品名是迷你冷藏箱" },
+    { "id": 20, "query": "宿舍烧热水煮面的锅哪里有", "relevant": ["electric-pot"], "note": "同义：电锅≈小电锅" },
+    { "id": 21, "query": "找一个能装衣服的收纳箱子", "relevant": ["storage-box"], "note": "" },
+    { "id": 22, "query": "下雨天用的伞，最好大一点", "relevant": ["umbrella-rain"], "note": "干扰项：sun-umbrella是遮阳伞" },
+    { "id": 23, "query": "防晒用的伞有人出吗", "relevant": ["sun-umbrella"], "note": "干扰项：umbrella-rain是雨伞" },
+    { "id": 24, "query": "床上铺的软垫要一个90宽的", "relevant": ["mattress"], "note": "" },
+    { "id": 25, "query": "挂衣服的架子多来几个", "relevant": ["hangers"], "note": "同义：衣架≈架子" },
+    { "id": 26, "query": "秋冬穿的卫衣有吗L码左右", "relevant": ["hoodie"], "note": "" },
+    { "id": 27, "query": "冬天穿的外套羽绒服求一件", "relevant": ["down-jacket"], "note": "" },
+    { "id": 28, "query": "跑步穿的运动鞋42码", "relevant": ["sneakers"], "note": "" },
+    { "id": 29, "query": "想开始健身找个瑜伽垫", "relevant": ["yoga-mat"], "note": "" },
+    { "id": 30, "query": "练臂力的哑铃有人卖吗", "relevant": ["dumbbell"], "note": "" },
+    { "id": 31, "query": "全新的口红想收一个当礼物", "relevant": ["lipstick"], "note": "干扰项：skincare-set非口红" },
+    { "id": 32, "query": "书包要能装笔记本电脑的大容量款", "relevant": ["backpack"], "note": "干扰项：ipad/笔记本是电脑不是包" }
+  ]
+}
