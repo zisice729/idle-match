@@ -1,0 +1,33 @@
+# 依赖
+node_modules/
+**/node_modules/
+**/dist/
+**/.vite/
+
+# 环境变量与密钥（绝不入库）
+.env
+.env.local
+.env.*.local
+**/.env
+!.env.example
+
+# 日志
+logs/
+*.log
+npm-debug.log*
+
+# 上传文件 / 运行时数据
+uploads/
+data/
+*.sqlite
+*.db
+
+# 评估运行产物（保留标注数据本身）
+eval/results/*.json
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
