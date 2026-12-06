@@ -2,9 +2,9 @@ const { DataTypes } = require('sequelize');
 const { sequelize } = require('../db/sequelize');
 
 /**
- * 模型集中注册。后续模块（Item/Demand/MatchLog 等）在此追加。
- * 表结构与 migrations/001_init.sql 严格对应。
+ * 模型集中注册。表结构与 migrations/001_init.sql 严格对应。
  */
+
 const User = sequelize.define(
   'User',
   {
@@ -20,6 +20,62 @@ const User = sequelize.define(
   { tableName: 'users' }
 );
 
-const db = { sequelize, User };
+const Item = sequelize.define(
+  'Item',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'user_id' },
+    title: { type: DataTypes.STRING(100), allowNull: false },
+    description: { type: DataTypes.TEXT, allowNull: false },
+    images: { type: DataTypes.JSON, allowNull: true },
+    location: { type: DataTypes.STRING(128), allowNull: true },
+    status: {
+      type: DataTypes.ENUM('pending_extract', 'on_sale', 'handover_pending', 'handed_over', 'offline'),
+      allowNull: false,
+      defaultValue: 'pending_extract',
+    },
+    category: { type: DataTypes.STRING(32), allowNull: true },
+    scenarios: { type: DataTypes.JSON, allowNull: true },
+    attributes: { type: DataTypes.JSON, allowNull: true },
+    conditionLevel: {
+      type: DataTypes.ENUM('全新', '九成新', '八成新及以下', '需维修'),
+      allowNull: true,
+      field: 'condition_level',
+    },
+    summary: { type: DataTypes.STRING(200), allowNull: true },
+    embedding: { type: DataTypes.JSON, allowNull: true },
+    tagStatus: {
+      type: DataTypes.ENUM('extracted', 'pending_manual', 'manual_fixed'),
+      allowNull: false,
+      defaultValue: 'pending_manual',
+      field: 'tag_status',
+    },
+  },
+  { tableName: 'items' }
+);
+
+const Demand = sequelize.define(
+  'Demand',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'user_id' },
+    content: { type: DataTypes.TEXT, allowNull: false },
+    status: {
+      type: DataTypes.ENUM('matching', 'awaiting_confirm', 'completed', 'closed'),
+      allowNull: false,
+      defaultValue: 'matching',
+    },
+    embedding: { type: DataTypes.JSON, allowNull: true },
+  },
+  { tableName: 'demands' }
+);
+
+const db = { sequelize, User, Item, Demand };
+
+// 关联
+User.hasMany(Item, { foreignKey: 'userId' });
+Item.belongsTo(User, { foreignKey: 'userId' });
+User.hasMany(Demand, { foreignKey: 'userId' });
+Demand.belongsTo(User, { foreignKey: 'userId' });
 
 module.exports = db;

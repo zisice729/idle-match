@@ -71,15 +71,15 @@ describe('认证接口参数校验', () => {
     expect(res.body.code).toBe(1001);
   });
 
-  test('GET /me 未带 token -> 2001', async () => {
-    const res = await request(app).get('/api/v1/auth/me');
+  test('POST /me 未带 token -> 2001', async () => {
+    const res = await request(app).post('/api/v1/auth/me');
     expect(res.status).toBe(401);
     expect(res.body.code).toBe(2001);
   });
 
-  test('GET /me 伪造 token -> 2001', async () => {
+  test('POST /me 伪造 token -> 2001', async () => {
     const res = await request(app)
-      .get('/api/v1/auth/me')
+      .post('/api/v1/auth/me')
       .set('Authorization', 'Bearer fake.token.here');
     expect(res.status).toBe(401);
     expect(res.body.code).toBe(2001);

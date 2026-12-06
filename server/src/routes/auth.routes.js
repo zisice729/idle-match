@@ -24,6 +24,6 @@ router.post('/send-code', validate(sendCodeSchema), wrap(auth.sendCode));
 router.post('/register', validate(registerSchema), wrap(auth.register));
 router.post('/login', validate(loginSchema), wrap(auth.login));
 router.post('/refresh', validate(refreshSchema), wrap(auth.refresh));
-router.get('/me', authRequired, wrap(auth.me));
+router.post('/me', authRequired, wrap(auth.me));
 
 module.exports = router;

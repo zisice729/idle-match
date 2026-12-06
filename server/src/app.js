@@ -1,4 +1,5 @@
 const express = require('express');
+const path = require('path');
 const config = require('./config');
 const traceId = require('./middleware/traceId');
 const { generalLimiter } = require('./middleware/rateLimit');
@@ -12,6 +13,13 @@ app.set('trust proxy', 1);
 
 app.use(express.json({ limit: '2mb' }));
 app.use(traceId);
+
+// 开发环境直出图片（生产由 nginx 提供 /uploads）
+if (config.env !== 'production') {
+  app.use('/uploads', express.static(path.resolve(__dirname, '../', config.upload.dir), {
+    maxAge: '7d',
+  }));
+}
 
 // 全局限流
 if (config.env !== 'test') {

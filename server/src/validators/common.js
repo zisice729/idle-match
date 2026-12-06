@@ -1,0 +1,46 @@
+const { z } = require('zod');
+
+const titleSchema = z.string().trim().min(1, '标题不能为空').max(100);
+const descSchema = z.string().trim().min(5, '描述至少 5 个字').max(5000);
+
+const idSchema = z.object({
+  id: z.coerce.number().int().positive('无效的 ID'),
+});
+
+const pageSchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  pageSize: z.coerce.number().int().min(1).max(50).default(10),
+});
+
+const createItemSchema = z.object({
+  title: titleSchema,
+  description: descSchema,
+  images: z.array(z.string().url().max(500)).max(9).optional().default([]),
+  location: z.string().trim().max(128).optional(),
+});
+
+const updateItemSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  title: titleSchema.optional(),
+  description: descSchema.optional(),
+  images: z.array(z.string().url().max(500)).max(9).optional(),
+  location: z.string().trim().max(128).optional(),
+});
+
+const changeItemStatusSchema = z.object({
+  id: z.coerce.number().int().positive(),
+  action: z.enum(['offline', 'republish']),
+});
+
+const createDemandSchema = z.object({
+  content: z.string().trim().min(5, '需求描述至少 5 个字').max(2000),
+});
+
+module.exports = {
+  idSchema,
+  pageSchema,
+  createItemSchema,
+  updateItemSchema,
+  changeItemStatusSchema,
+  createDemandSchema,
+};

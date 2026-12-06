@@ -15,7 +15,7 @@ const maybe = (name, fn) =>
   test(name, async () => {
     if (!(await dbUp)) return console.log(`  ↷ skip (db down): ${name}`);
     return fn();
-  });
+  }, 20000);
 
 const stamp = Date.now();
 const stu = `99${String(stamp).slice(-6)}`;
@@ -47,7 +47,7 @@ maybe('注册→登录→me 全链路', async () => {
   expect(login.body.code).toBe(0);
 
   const me = await request(app)
-    .get('/api/v1/auth/me')
+    .post('/api/v1/auth/me')
     .set('Authorization', `Bearer ${login.body.data.accessToken}`);
   expect(me.body.code).toBe(0);
   expect(me.body.data.studentNo).toBe(stu);
