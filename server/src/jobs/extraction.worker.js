@@ -12,6 +12,7 @@ const extractionPrompt = require('../llm/prompts/extraction.prompt');
 const { buildExtractionMessages } = extractionPrompt;
 const EXTRACTION_PROMPT_VERSION = extractionPrompt.VERSION;
 const { extractionSchema } = require('../llm/schemas/extraction.schema');
+const embedding = require('../services/embedding.service');
 
 const RETRY_DELAYS_MS = [30 * 1000, 2 * 60 * 1000, 10 * 60 * 1000];
 const queue = []; // [{itemId, attempt}]
@@ -69,6 +70,16 @@ async function processOne({ itemId }) {
     tagStatus: 'extracted',
     status: 'on_sale',
   });
+
+  // 尽力而为生成向量（embedding 未配置/失败时留空，召回自动降级为关键词）
+  if (embedding.configured()) {
+    try {
+      const [vec] = await embedding.embed([tags.summary]);
+      await item.update({ embedding: vec });
+    } catch (err) {
+      logger.warn({ itemId, err: err.message }, 'embedding after extraction failed');
+    }
+  }
   logger.info(
     { itemId, category: tags.category, condition: tags.condition },
     'extraction ok -> on_sale'

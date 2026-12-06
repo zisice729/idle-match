@@ -35,6 +35,14 @@ const config = {
     rateLimitPerMin: parseInt(process.env.LLM_RATE_LIMIT_PER_MIN || '30', 10),
   },
 
+  embedding: {
+    // OpenAI 兼容 /embeddings 端点（Ollama: http://127.0.0.1:11434/v1，模型 bge-m3）
+    // 留空则向量召回禁用，自动降级为纯关键词召回
+    baseUrl: process.env.EMBEDDING_BASE_URL || '',
+    apiKey: process.env.EMBEDDING_API_KEY || '',
+    model: process.env.EMBEDDING_MODEL || '',
+  },
+
   upload: {
     dir: process.env.UPLOAD_DIR || 'uploads',
     maxUploadMb: parseInt(process.env.MAX_UPLOAD_MB || '5', 10),

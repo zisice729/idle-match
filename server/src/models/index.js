@@ -89,7 +89,45 @@ const LlmCallLog = sequelize.define(
   { tableName: 'llm_call_logs', updatedAt: false }
 );
 
-const db = { sequelize, User, Item, Demand, LlmCallLog };
+const MatchLog = sequelize.define(
+  'MatchLog',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    demandId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'demand_id' },
+    userId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'user_id' },
+    recallCount: { type: DataTypes.INTEGER, allowNull: false, field: 'recall_count' },
+    recallSource: {
+      type: DataTypes.ENUM('hybrid', 'keyword_only', 'vector_only', 'fallback'),
+      allowNull: false,
+      field: 'recall_source',
+    },
+    recallCostMs: { type: DataTypes.INTEGER, allowNull: true, field: 'recall_cost_ms' },
+    rankCount: { type: DataTypes.INTEGER, allowNull: true, field: 'rank_count' },
+    rankDegraded: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'rank_degraded' },
+    rankCostMs: { type: DataTypes.INTEGER, allowNull: true, field: 'rank_cost_ms' },
+    llmModel: { type: DataTypes.STRING(64), allowNull: true, field: 'llm_model' },
+    promptVersion: { type: DataTypes.STRING(16), allowNull: true, field: 'prompt_version' },
+    top5Items: { type: DataTypes.JSON, allowNull: true, field: 'top5_items' },
+    confirmedItemId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: true, field: 'confirmed_item_id' },
+    clicked: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false },
+  },
+  { tableName: 'match_logs', updatedAt: false }
+);
+
+const LowQualityMatch = sequelize.define(
+  'LowQualityMatch',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    demandId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'demand_id' },
+    itemId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'item_id' },
+    score: { type: DataTypes.FLOAT, allowNull: true },
+    reason: { type: DataTypes.STRING(500), allowNull: true },
+    reviewed: { type: DataTypes.BOOLEAN, allowNull: false, defaultValue: false, field: 'reviewed' },
+  },
+  { tableName: 'low_quality_matches', updatedAt: false }
+);
+
+const db = { sequelize, User, Item, Demand, LlmCallLog, MatchLog, LowQualityMatch };
 
 // 关联
 User.hasMany(Item, { foreignKey: 'userId' });

@@ -36,6 +36,17 @@ const createDemandSchema = z.object({
   content: z.string().trim().min(5, '需求描述至少 5 个字').max(2000),
 });
 
+const matchesSchema = z.object({
+  id: z.coerce.number().int().positive(),
+});
+
+const feedbackSchema = z.object({
+  id: z.coerce.number().int().positive('无效的需求 ID'),
+  itemId: z.coerce.number().int().positive('无效的物品 ID'),
+  score: z.coerce.number().min(0).max(1).optional(),
+  reason: z.string().trim().max(500).optional(),
+});
+
 module.exports = {
   idSchema,
   pageSchema,
@@ -43,4 +54,6 @@ module.exports = {
   updateItemSchema,
   changeItemStatusSchema,
   createDemandSchema,
+  matchesSchema,
+  feedbackSchema,
 };

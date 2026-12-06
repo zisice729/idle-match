@@ -57,7 +57,23 @@ async function demandDetail(req, res) {
   ok(res, demand);
 }
 
+async function demandMatches(req, res) {
+  const data = await demandService.getMatches(req.user.id, req.body.id);
+  ok(res, data);
+}
+
+async function demandFeedback(req, res) {
+  const { id, itemId, score, reason } = req.body;
+  const rec = await demandService.feedback(req.user.id, { demandId: id, itemId, score, reason });
+  ok(res, rec, '已记录反馈');
+}
+
+async function demandRematch(req, res) {
+  const log = await demandService.rematch(req.user.id, req.body.id);
+  ok(res, { matchLogId: log.id, recallCount: log.recallCount }, '重新匹配完成');
+}
+
 module.exports = {
   createItem, myItems, listItems, itemDetail, updateItem, changeItemStatus, uploadedImage,
-  createDemand, myDemands, demandDetail,
+  createDemand, myDemands, demandDetail, demandMatches, demandFeedback, demandRematch,
 };

@@ -1,12 +1,20 @@
 const { Demand } = require('../models');
 const { ApiError, CODE } = require('../utils/response');
+const matchService = require('./match.service');
+const logger = require('../utils/logger');
 
 /**
- * P1 阶段：需求仅做发布与查询。
- * P3 接入召回-精排后，create 将触发匹配链路并写入 match_logs。
+ * 需求发布：落库后同步执行召回-精排（P95 目标 < 8s），结果写入 match_logs。
+ * 匹配失败不阻塞发布（需求已保存，可通过 /demands/rematch 重试）。
  */
 async function create(userId, content) {
-  return Demand.create({ userId, content, status: 'matching' });
+  const demand = await Demand.create({ userId, content, status: 'matching' });
+  try {
+    await matchService.runMatch(demand);
+  } catch (err) {
+    logger.error({ demandId: demand.id, err: err.message }, 'match on create failed');
+  }
+  return demand;
 }
 
 async function mine(userId, { page, pageSize }) {
@@ -26,4 +34,4 @@ async function detail(userId, id) {
   return demand;
 }
 
-module.exports = { create, mine, detail };
+module.exports = { create, mine, detail, getMatches: matchService.getMatches, feedback: matchService.feedback, rematch: matchService.rematch };

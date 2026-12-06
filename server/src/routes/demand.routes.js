@@ -1,7 +1,7 @@
 const express = require('express');
 const { authRequired } = require('../middleware/auth');
 const market = require('../controllers/market.controller');
-const { idSchema, pageSchema, createDemandSchema } = require('../validators/common');
+const { idSchema, pageSchema, createDemandSchema, matchesSchema, feedbackSchema } = require('../validators/common');
 const wrap = require('../utils/asyncHandler');
 
 const router = express.Router();
@@ -13,12 +13,12 @@ function validate(schema) {
   };
 }
 
-// 全站统一 POST；P3 起在 create 内接入召回-精排并写 match_logs
+// 全站统一 POST；async 控制器必须 wrap，否则异常不会被 errorHandler 捕获
 router.post('/create', authRequired, validate(createDemandSchema), wrap(market.createDemand));
 router.post('/mine', authRequired, validate(pageSchema), wrap(market.myDemands));
 router.post('/detail', authRequired, validate(idSchema), wrap(market.demandDetail));
-// router.post('/matches', ...)   P3: Top-5 匹配结果
-// router.post('/feedback', ...)  P3: 不相关反馈
-// router.post('/rematch', ...)   P3: 重新匹配
+router.post('/matches', authRequired, validate(matchesSchema), wrap(market.demandMatches));
+router.post('/feedback', authRequired, validate(feedbackSchema), wrap(market.demandFeedback));
+router.post('/rematch', authRequired, validate(matchesSchema), wrap(market.demandRematch));
 
 module.exports = router;
