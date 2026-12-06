@@ -41,6 +41,7 @@ async function listOnSale({ page, pageSize, category }) {
   const { rows, count } = await Item.findAndCountAll({
     where,
     attributes: PUBLIC_FIELDS,
+    include: [{ model: User, attributes: ['id', 'nickname'], as: 'owner' }],
     order: [['createdAt', 'DESC']],
     offset: (page - 1) * pageSize,
     limit: pageSize,
@@ -50,7 +51,7 @@ async function listOnSale({ page, pageSize, category }) {
 
 async function detail(id) {
   const item = await Item.findByPk(id, {
-    include: [{ model: User, attributes: ['id', 'nickname', 'studentNo'] }],
+    include: [{ model: User, attributes: ['id', 'nickname', 'studentNo'], as: 'owner' }],
   });
   if (!item) throw new ApiError(CODE.NOT_FOUND, '物品不存在');
   return item;

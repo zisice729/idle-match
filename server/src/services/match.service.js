@@ -65,7 +65,7 @@ async function getMatches(userId, demandId) {
   const items = itemIds.length
     ? await Item.findAll({
         where: { id: itemIds },
-        include: [{ model: User, attributes: ['id', 'nickname'] }],
+        include: [{ model: User, attributes: ['id', 'nickname'], as: 'owner' }],
       })
     : [];
   const itemMap = new Map(items.map((i) => [Number(i.id), i]));
@@ -93,7 +93,7 @@ async function getMatches(userId, demandId) {
               conditionLevel: item.conditionLevel,
               images: item.images,
               location: item.location,
-              owner: item.User ? { id: item.User.id, nickname: item.User.nickname } : null,
+              owner: item.owner ? { id: item.owner.id, nickname: item.owner.nickname } : null,
             }
           : null, // 物品可能在匹配后被下架
       };

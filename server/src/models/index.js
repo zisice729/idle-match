@@ -184,8 +184,8 @@ const db = {
 
 // 关联
 User.hasMany(Item, { foreignKey: 'userId' });
-Item.belongsTo(User, { foreignKey: 'userId' });
+Item.belongsTo(User, { foreignKey: 'userId', as: 'owner' });
 User.hasMany(Demand, { foreignKey: 'userId' });
-Demand.belongsTo(User, { foreignKey: 'userId' });
+Demand.belongsTo(User, { foreignKey: 'userId', as: 'owner' });
 
 module.exports = db;

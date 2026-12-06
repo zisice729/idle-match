@@ -55,8 +55,8 @@ docker compose exec backend npm run seed
 
 ```bash
 cd server && npm install && npm run dev   # 后端 http://localhost:3000
-cd web && npm install && npm run dev      # 用户端 http://localhost:5173
-cd admin && npm install && npm run dev    # 管理端 http://localhost:5174
+cd web && npm install && npm run dev      # 用户端 http://localhost:5174
+cd admin && npm install && npm run dev    # 管理端 http://localhost:5173
 ```
 
 ## 文档
