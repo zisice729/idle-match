@@ -47,6 +47,24 @@ const feedbackSchema = z.object({
   reason: z.string().trim().max(500).optional(),
 });
 
+const handoverConfirmSchema = z.object({
+  demandId: z.coerce.number().int().positive('无效的需求 ID'),
+  itemId: z.coerce.number().int().positive('无效的物品 ID'),
+});
+
+const handoverDecideSchema = z
+  .object({
+    id: z.coerce.number().int().positive('无效的请求 ID'),
+    action: z.enum(['accept', 'reject', 'cancel']),
+    location: z.string().trim().min(1, '请填写交接地点').max(128).optional(),
+    remark: z.string().trim().max(255).optional(),
+  })
+  .superRefine((val, ctx) => {
+    if (val.action === 'accept' && !val.location) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['location'], message: '同意交接时必须填写交接地点' });
+    }
+  });
+
 module.exports = {
   idSchema,
   pageSchema,
@@ -56,4 +74,6 @@ module.exports = {
   createDemandSchema,
   matchesSchema,
   feedbackSchema,
+  handoverConfirmSchema,
+  handoverDecideSchema,
 };

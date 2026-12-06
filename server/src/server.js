@@ -8,6 +8,15 @@ async function bootstrap() {
   if (dbOk) {
     const { recoverStuck } = require('./jobs/extraction.worker');
     recoverStuck().catch((err) => logger.warn({ err: err.message }, 'recover stuck failed'));
+
+    // 交接请求 48h 过期扫描：启动时一次 + 每 5 分钟
+    const handoverService = require('./services/handover.service');
+    handoverService.sweepExpired().catch((err) => logger.warn({ err: err.message }, 'sweep handover failed'));
+    const sweepTimer = setInterval(
+      () => handoverService.sweepExpired().catch((err) => logger.warn({ err: err.message }, 'sweep handover failed')),
+      5 * 60 * 1000
+    );
+    sweepTimer.unref();
   }
 
   app.listen(config.port, () => {

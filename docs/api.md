@@ -38,12 +38,15 @@
 | POST | `/demands/feedback` 🔐 | `{id, itemId, type:"irrelevant"}` | 不相关反馈（P3） |
 | POST | `/demands/rematch` 🔐 | `{id}` | 重新匹配，限流 1 次/分钟（P3） |
 
-## 交接（P4）
+## 交接 /handovers（P4 已实现）
 
-| POST | `/handover/create` 🔐 | `{demandId, itemId}` | 发起确认交接 |
-| POST | `/handover/mine` 🔐 | `{}` | 收到/发出的请求（含 pending 超时过期） |
-| POST | `/handover/act` 🔐 | `{id, action:"accept"\|"reject"}` | 物品方处理 |
-| POST | `/handover/records` 🔐 | `{}` | 交接历史 |
+状态机：`confirm`: demand `matching→awaiting_confirm` + item `on_sale→handover_pending`；`accept`: item `→handed_over` + demand `→completed` + 生成交接记录；`reject/cancel/expire`: 全部回滚为 `on_sale`/`matching`。请求 48 小时未处理自动过期（定时扫描 + 惰性检查）。
+
+| POST | `/handovers/confirm` 🔐 | `{demandId, itemId}` | 需求方确认交换。要求：物品在最近一次匹配 Top-5 内、物品 `on_sale`、同需求幂等、同物品互斥 |
+| POST | `/handovers/outgoing` 🔐 | `{}` | 我发起的请求（需求方视角） |
+| POST | `/handovers/incoming` 🔐 | `{}` | 我收到的请求（物品方视角） |
+| POST | `/handovers/decide` 🔐 | `{id, action:"accept"\|"reject"\|"cancel", location?, remark?}` | accept 仅物品方且必填 `location`；reject 仅物品方；cancel 仅需求发起方 |
+| POST | `/handovers/records` 🔐 | `{}` | 我的交接记录（含 role: owner/demander） |
 
 ## 管理端 /admin（P5，需 admin 角色）
 

@@ -127,7 +127,40 @@ const LowQualityMatch = sequelize.define(
   { tableName: 'low_quality_matches', updatedAt: false }
 );
 
-const db = { sequelize, User, Item, Demand, LlmCallLog, MatchLog, LowQualityMatch };
+const HandoverRequest = sequelize.define(
+  'HandoverRequest',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    demandId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'demand_id' },
+    itemId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'item_id' },
+    requesterId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'requester_id' },
+    ownerId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'owner_id' },
+    status: {
+      type: DataTypes.ENUM('pending', 'accepted', 'rejected', 'expired'),
+      allowNull: false,
+      defaultValue: 'pending',
+    },
+    expiresAt: { type: DataTypes.DATE, allowNull: false, field: 'expires_at' },
+  },
+  { tableName: 'handover_requests', updatedAt: false }
+);
+
+const HandoverRecord = sequelize.define(
+  'HandoverRecord',
+  {
+    id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true },
+    requestId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'request_id' },
+    itemId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'item_id' },
+    demanderId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'demander_id' },
+    ownerId: { type: DataTypes.BIGINT.UNSIGNED, allowNull: false, field: 'owner_id' },
+    location: { type: DataTypes.STRING(128), allowNull: false },
+    handedAt: { type: DataTypes.DATE, allowNull: false, defaultValue: DataTypes.NOW, field: 'handed_at' },
+    remark: { type: DataTypes.STRING(255), allowNull: true },
+  },
+  { tableName: 'handover_records', createdAt: false, updatedAt: false }
+);
+
+const db = { sequelize, User, Item, Demand, LlmCallLog, MatchLog, LowQualityMatch, HandoverRequest, HandoverRecord };
 
 // 关联
 User.hasMany(Item, { foreignKey: 'userId' });
