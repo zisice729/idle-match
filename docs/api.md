@@ -48,14 +48,16 @@
 | POST | `/handovers/decide` 🔐 | `{id, action:"accept"\|"reject"\|"cancel", location?, remark?}` | accept 仅物品方且必填 `location`；reject 仅物品方；cancel 仅需求发起方 |
 | POST | `/handovers/records` 🔐 | `{}` | 我的交接记录（含 role: owner/demander） |
 
-## 管理端 /admin（P5，需 admin 角色）
+## 管理端 /admin（P5 已实现，全部接口需 admin 角色）
 
-| POST | `/admin/tags` | `{}` | 标签频次列表 |
-| POST | `/admin/tags/update` | `{id, canonicalValue?, aliases?}` | 归一化并回写 |
+| POST | `/admin/tags` | `{}` | 标签词典列表 |
+| POST | `/admin/users/status` | `{id, status}` | 封禁/解封用户（不能封管理员） |
+| POST | `/admin/tags/update` | `{id, canonicalValue?, aliases?, mergeIntoId?}` | 改规范值/别名/并入条目，自动归一化回写物品标签 |
 | POST | `/admin/items/pending-tags` | `{page, pageSize}` | 待人工补标签物品 |
-| POST | `/admin/items/fix-tags` | `{id, category?, conditionLevel?, ...}` | 人工修正 |
+| POST | `/admin/items/fix-tags` | `{id, category?, conditionLevel?, scenarios?, attributes?, summary?}` | 人工修正，tag_status=manual_fixed |
 | POST | `/admin/match-logs` | `{page, pageSize, degradedOnly?}` | 匹配日志 |
 | POST | `/admin/match-stats` | `{}` | 统计图表数据 |
-| POST | `/admin/llm-logs` | `{page, pageSize}` | LLM 调用日志 |
+| POST | `/admin/llm-logs` | `{page, pageSize, scene?}` | LLM 调用日志 |
+| POST | `/admin/llm-stats` | `{}` | 按场景聚合（tokens/耗时/成功/降级） |
 | POST | `/admin/eval/run` | `{promptVersion, model}` | 触发离线评估（P6） |
 | POST | `/admin/eval/results` | `{}` | 评估结果列表（P6） |

@@ -1,0 +1,79 @@
+<template>
+  <div v-if="stats">
+    <el-row :gutter="16">
+      <el-col :span="6" v-for="c in topCards" :key="c.label">
+        <el-card><el-statistic :title="c.label" :value="c.value" /></el-card>
+      </el-col>
+    </el-row>
+    <el-row :gutter="16" style="margin-top:16px">
+      <el-col :span="12">
+        <el-card header="物品 / 标签状态分布">
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="物品总数">{{ stats.items.total }}</el-descriptions-item>
+            <el-descriptions-item label="在售">{{ stats.items.onSale }}</el-descriptions-item>
+            <el-descriptions-item label="已交接">{{ stats.items.handedOver }}</el-descriptions-item>
+            <el-descriptions-item label="标签待人工">{{ stats.items.tagPending }}</el-descriptions-item>
+            <el-descriptions-item label="LLM 已提取">{{ stats.items.tagExtracted }}</el-descriptions-item>
+            <el-descriptions-item label="人工修正">{{ stats.items.tagFixed }}</el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card header="匹配链路指标">
+          <el-descriptions :column="2" border>
+            <el-descriptions-item label="匹配总次数">{{ stats.match.total }}</el-descriptions-item>
+            <el-descriptions-item label="精排降级次数">{{ stats.match.degraded }}</el-descriptions-item>
+            <el-descriptions-item label="结果被点击">{{ stats.match.clicked }}</el-descriptions-item>
+            <el-descriptions-item label="确认交换">{{ stats.match.confirmed }}</el-descriptions-item>
+            <el-descriptions-item label="平均召回耗时">{{ stats.match.avgRecallMs }} ms</el-descriptions-item>
+            <el-descriptions-item label="平均精排耗时">{{ stats.match.avgRankMs }} ms</el-descriptions-item>
+            <el-descriptions-item label="低质量反馈">{{ stats.match.lowQuality }}</el-descriptions-item>
+            <el-descriptions-item label="需求完成数">{{ stats.demands.completed }} / {{ stats.demands.total }}</el-descriptions-item>
+          </el-descriptions>
+          <div style="margin-top:12px">
+            <el-tag v-for="r in stats.match.recallSource" :key="r.source" style="margin-right:8px">
+              {{ r.source }}: {{ r.count }}
+            </el-tag>
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+    <el-row style="margin-top:16px">
+      <el-col :span="24">
+        <el-card header="LLM 调用统计（按场景）">
+          <el-table :data="llmStats" border size="small">
+            <el-table-column prop="scene" label="场景" width="120" />
+            <el-table-column prop="total" label="总调用" width="90" />
+            <el-table-column prop="success" label="成功" width="90" />
+            <el-table-column prop="degraded" label="降级" width="90" />
+            <el-table-column label="平均耗时" width="110">
+              <template #default="{ row }">{{ row.avgCostMs }} ms</template>
+            </el-table-column>
+            <el-table-column prop="inputTokens" label="输入 tokens" />
+            <el-table-column prop="outputTokens" label="输出 tokens" />
+          </el-table>
+        </el-card>
+      </el-col>
+    </el-row>
+  </div>
+</template>
+
+<script setup>
+import { ref, computed, onMounted } from 'vue';
+import api from '../api';
+
+const stats = ref(null);
+const llmStats = ref([]);
+
+const topCards = computed(() => stats.value ? [
+  { label: '物品总数', value: stats.value.items.total },
+  { label: '需求总数', value: stats.value.demands.total },
+  { label: '匹配总次数', value: stats.value.match.total },
+  { label: '确认交换数', value: stats.value.match.confirmed },
+] : []);
+
+onMounted(async () => {
+  stats.value = await api.post('/admin/match-stats');
+  llmStats.value = await api.post('/admin/llm-stats');
+});
+</script>
