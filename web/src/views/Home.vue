@@ -28,6 +28,10 @@ onMounted(load);
 
 <template>
   <div>
+    <div class="page-head">
+      <h2>闲置市场</h2>
+      <p class="sub">浏览全校同学发布的在售闲置 · 点击物品查看详情 · 找不到想要的就去「我的需求」发布需求让 AI 帮你匹配</p>
+    </div>
     <div class="filter-bar">
       <el-radio-group v-model="category" @change="load">
         <el-radio-button value="">全部</el-radio-button>
@@ -57,6 +61,9 @@ onMounted(load);
 </template>
 
 <style scoped>
+.page-head { margin-bottom: 16px; }
+.page-head h2 { margin: 0 0 6px; }
+.sub { margin: 0; font-size: 13px; color: #909399; }
 .filter-bar { margin-bottom: 16px; }
 .item-card { cursor: pointer; margin-bottom: 16px; }
 .item-card :deep(.el-card__body) { padding: 12px; }

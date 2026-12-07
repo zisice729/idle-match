@@ -24,7 +24,15 @@ async function matchLogs(req, res) {
 }
 
 async function matchStats(req, res) {
-  ok(res, await adminService.matchStats());
+  ok(res, await adminService.matchStats(req.body));
+}
+
+async function lowQualityList(req, res) {
+  ok(res, await adminService.lowQualityList(req.body));
+}
+
+async function reviewLowQuality(req, res) {
+  ok(res, await adminService.reviewLowQuality(req.body), '复查状态已更新');
 }
 
 async function llmLogs(req, res) {
@@ -50,6 +58,7 @@ async function setUserStatus(req, res) {
 
 module.exports = {
   tags, updateTag, pendingTags, fixTags,
-  matchLogs, matchStats, llmLogs, llmStats,
+  matchLogs, matchStats, lowQualityList, reviewLowQuality,
+  llmLogs, llmStats,
   users, setUserStatus,
 };

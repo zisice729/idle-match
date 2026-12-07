@@ -11,6 +11,7 @@ import Dashboard from './views/Dashboard.vue';
 import Tags from './views/Tags.vue';
 import PendingTags from './views/PendingTags.vue';
 import MatchLogs from './views/MatchLogs.vue';
+import LowQuality from './views/LowQuality.vue';
 import LlmLogs from './views/LlmLogs.vue';
 import Users from './views/Users.vue';
 
@@ -27,6 +28,7 @@ const router = createRouter({
         { path: 'tags', component: Tags },
         { path: 'pending-tags', component: PendingTags },
         { path: 'match-logs', component: MatchLogs },
+        { path: 'low-quality', component: LowQuality },
         { path: 'llm-logs', component: LlmLogs },
         { path: 'users', component: Users },
       ],

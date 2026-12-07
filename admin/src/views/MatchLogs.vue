@@ -25,6 +25,12 @@
           {{ (row.top5Items || []).map((t) => `#${t.item_id}(${t.score})`).join(' ') }}
         </template>
       </el-table-column>
+      <el-table-column label="点击" width="70">
+        <template #default="{ row }">
+          <el-tag v-if="row.clicked" type="success" size="small">已点击</el-tag>
+          <span v-else style="color:#c0c4cc">-</span>
+        </template>
+      </el-table-column>
       <el-table-column label="确认" width="80">
         <template #default="{ row }">
           <el-tag v-if="row.confirmedItemId" type="success" size="small">#{{ row.confirmedItemId }}</el-tag>

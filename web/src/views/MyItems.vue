@@ -13,7 +13,7 @@ const STATUS_MAP = {
   on_sale: ['在售', 'success'],
   handover_pending: ['交接锁定', 'warning'],
   handed_over: ['已交接', 'info'],
-  delisted: ['已下架', 'info'],
+  offline: ['已下架', 'info'],
 };
 
 async function load() {
@@ -27,9 +27,10 @@ async function load() {
 }
 
 async function changeStatus(item, action) {
-  const tip = action === 'delist' ? '确定下架该物品？' : '确定重新上架？';
+  // 统一走 POST /items/status（action: offline | republish）
+  const tip = action === 'offline' ? '确定下架该物品？' : '确定重新上架？';
   await ElMessageBox.confirm(tip, '提示', { type: 'warning' });
-  await api.post(`/items/${action}`, { id: item.id });
+  await api.post('/items/status', { id: item.id, action });
   ElMessage.success('操作成功');
   load();
 }
@@ -70,8 +71,8 @@ onMounted(load);
       </el-table-column>
       <el-table-column label="操作" width="170">
         <template #default="{ row }">
-          <el-button v-if="row.status === 'on_sale'" size="small" @click="changeStatus(row, 'delist')">下架</el-button>
-          <el-button v-if="row.status === 'delisted'" size="small" type="success" @click="changeStatus(row, 'relist')">重新上架</el-button>
+          <el-button v-if="row.status === 'on_sale' || row.status === 'pending_extract'" size="small" @click="changeStatus(row, 'offline')">下架</el-button>
+          <el-button v-if="row.status === 'offline'" size="small" type="success" @click="changeStatus(row, 'republish')">重新上架</el-button>
           <el-button size="small" link @click="router.push(`/items/${row.id}`)">详情</el-button>
         </template>
       </el-table-column>

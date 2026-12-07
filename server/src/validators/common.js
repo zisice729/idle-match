@@ -9,13 +9,20 @@ const idSchema = z.object({
 
 const pageSchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
-  pageSize: z.coerce.number().int().min(1).max(50).default(10),
+  pageSize: z.coerce.number().int().min(1).max(100).default(10),
 });
+
+/** 图片地址：允许绝对 URL 或本站 /uploads/ 相对路径（本地磁盘存储方案） */
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(500, '图片地址过长')
+  .regex(/^(https?:\/\/\S+|\/uploads\/[^\s]+)$/i, '图片地址不合法');
 
 const createItemSchema = z.object({
   title: titleSchema,
   description: descSchema,
-  images: z.array(z.string().url().max(500)).max(9).optional().default([]),
+  images: z.array(imageUrlSchema).max(9).optional().default([]),
   location: z.string().trim().max(128).optional(),
 });
 
@@ -23,7 +30,7 @@ const updateItemSchema = z.object({
   id: z.coerce.number().int().positive(),
   title: titleSchema.optional(),
   description: descSchema.optional(),
-  images: z.array(z.string().url().max(500)).max(9).optional(),
+  images: z.array(imageUrlSchema).max(9).optional(),
   location: z.string().trim().max(128).optional(),
 });
 
@@ -69,6 +76,7 @@ const adminPageSchema = pageSchema.partial().extend({
   degradedOnly: z.boolean().optional(),
   scene: z.enum(['extraction', 'ranking', 'embedding']).optional(),
   keyword: z.string().trim().max(64).optional(),
+  days: z.coerce.number().int().min(1).max(365).optional(),
 });
 
 const adminUpdateTagSchema = z.object({
@@ -92,6 +100,11 @@ const adminUserStatusSchema = z.object({
   status: z.enum(['active', 'banned']),
 });
 
+const lowQualityReviewSchema = z.object({
+  id: z.coerce.number().int().positive('无效的记录 ID'),
+  reviewed: z.boolean().optional().default(true),
+});
+
 module.exports = {
   idSchema,
   pageSchema,
@@ -107,4 +120,5 @@ module.exports = {
   adminUpdateTagSchema,
   adminFixTagsSchema,
   adminUserStatusSchema,
+  lowQualityReviewSchema,
 };

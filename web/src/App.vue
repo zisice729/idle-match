@@ -9,7 +9,7 @@ const inHandover = computed(() => route.path.startsWith('/handover'));
 
 // 右侧导航配置（分组）
 const navGroups = [
-  { label: '市场', items: [{ path: '/', label: '广场', exact: true }] },
+  { label: '市场', items: [{ path: '/', label: '闲置市场', exact: true }] },
   {
     label: '交易',
     items: [

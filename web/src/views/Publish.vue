@@ -51,7 +51,7 @@ async function submit() {
       } catch (e) { /* 忽略轮询失败 */ }
     }
     ElMessage.success('发布成功！' + (result.value && result.value.tagStatus === 'extracted' ? 'AI 已完成标签提取' : ''));
-    setTimeout(() => router.push(`/items/${data.id}`), 1200);
+    setTimeout(() => router.push('/my-items'), 1200);
   } finally {
     submitting.value = false;
     extracting.value = false;

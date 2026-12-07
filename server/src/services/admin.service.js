@@ -150,7 +150,15 @@ async function matchLogs({ page, pageSize, degradedOnly }) {
   return { total: count, page, pageSize, list: rows };
 }
 
-async function matchStats() {
+/** 统计的时间下界：days 天内；不传则全量 */
+function sinceClause(days) {
+  if (!days) return undefined;
+  return new Date(Date.now() - days * 24 * 3600 * 1000);
+}
+
+async function matchStats({ days } = {}) {
+  const since = sinceClause(days);
+  const matchWhere = since ? { createdAt: { [Op.gte]: since } } : {};
   const [totals] = await MatchLog.findAll({
     attributes: [
       [fn('COUNT', col('id')), 'total'],
@@ -160,10 +168,12 @@ async function matchStats() {
       [fn('AVG', col('recall_cost_ms')), 'avgRecallMs'],
       [fn('AVG', col('rank_cost_ms')), 'avgRankMs'],
     ],
+    where: matchWhere,
     raw: true,
   });
   const recallSource = await MatchLog.findAll({
     attributes: ['recallSource', [fn('COUNT', col('id')), 'count']],
+    where: matchWhere,
     group: ['recallSource'],
     raw: true,
   });
@@ -199,6 +209,7 @@ async function matchStats() {
       avgRankMs: Math.round(Number(totals.avgRankMs || 0)),
       recallSource: recallSource.map((r) => ({ source: r.recallSource, count: Number(r.count) })),
       lowQuality: Number(lowQ.count || 0),
+      days: days || 'all',
     },
     demands: {
       total: Number(demandTotals.total || 0),
@@ -253,6 +264,42 @@ async function llmStats() {
   }));
 }
 
+// ---- 低质量匹配记录（用户点"不相关"产生的需求-物品对，供人工复查） ----
+async function lowQualityList({ page, pageSize }) {
+  const { rows, count } = await LowQualityMatch.findAndCountAll({
+    order: [['createdAt', 'DESC']],
+    offset: (page - 1) * pageSize,
+    limit: pageSize,
+  });
+  // 补充需求内容与物品标题，便于人工判断
+  const demandIds = [...new Set(rows.map((r) => Number(r.demandId)))];
+  const itemIds = [...new Set(rows.map((r) => Number(r.itemId)))];
+  const demands = demandIds.length
+    ? await Demand.findAll({ where: { id: { [Op.in]: demandIds } }, attributes: ['id', 'content'] })
+    : [];
+  const items = itemIds.length
+    ? await Item.findAll({ where: { id: { [Op.in]: itemIds } }, attributes: ['id', 'title'] })
+    : [];
+  const demandMap = new Map(demands.map((d) => [Number(d.id), d.content]));
+  const itemMap = new Map(items.map((i) => [Number(i.id), i.title]));
+  return {
+    total: count, page, pageSize,
+    list: rows.map((r) => ({
+      ...r.toJSON(),
+      demandContent: demandMap.get(Number(r.demandId)) || '(已删除)',
+      itemTitle: itemMap.get(Number(r.itemId)) || '(已删除)',
+    })),
+  };
+}
+
+/** 标记已复查 / 取消复查 */
+async function reviewLowQuality({ id, reviewed }) {
+  const row = await LowQualityMatch.findByPk(id);
+  if (!row) throw new ApiError(CODE.NOT_FOUND, '记录不存在');
+  await row.update({ reviewed: !!reviewed });
+  return row;
+}
+
 // ---- 用户管理 ----
 async function listUsers({ page, pageSize, keyword }) {
   const where = {};
@@ -286,6 +333,7 @@ module.exports = {
   listTags, updateTag,
   pendingTags, fixTags,
   matchLogs, matchStats,
+  lowQualityList, reviewLowQuality,
   llmLogs, llmStats,
   listUsers, setUserStatus,
 };
