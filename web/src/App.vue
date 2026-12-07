@@ -94,8 +94,8 @@ function logout() {
 * { box-sizing: border-box; }
 body { margin: 0; background: #f5f6f8; color: #303133; font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif; }
 
-.layout { display: flex; min-height: 100vh; max-width: 1200px; margin: 0 auto; }
-.content { flex: 1; min-width: 0; padding: 20px 24px; }
+.layout { display: flex; min-height: 100vh; }
+.content { flex: 1; min-width: 0; padding: 20px 28px 40px; }
 
 /* 交接横向子导航 */
 .subnav {
