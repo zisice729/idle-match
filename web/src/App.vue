@@ -48,24 +48,7 @@ function logout() {
   <router-view v-if="isPublic" />
 
   <div v-else class="layout">
-    <!-- 主内容区（左） -->
-    <div class="content">
-      <!-- 交接区横向子导航 -->
-      <div v-if="inHandover" class="subnav">
-        <div
-          v-for="t in handoverTabs"
-          :key="t.path"
-          class="subnav-item"
-          :class="{ active: route.path === t.path }"
-          @click="router.push(t.path)"
-        >
-          {{ t.label }}
-        </div>
-      </div>
-      <router-view class="page" />
-    </div>
-
-    <!-- 右侧竖向导航栏 -->
+    <!-- 左侧竖向导航栏 -->
     <aside class="sidebar">
       <div class="brand" @click="router.push('/')">拾光集市</div>
       <nav class="nav">
@@ -87,6 +70,23 @@ function logout() {
         <el-button link type="danger" class="logout" @click="logout">退出登录</el-button>
       </div>
     </aside>
+
+    <!-- 主内容区（右） -->
+    <div class="content">
+      <!-- 交接区横向子导航 -->
+      <div v-if="inHandover" class="subnav">
+        <div
+          v-for="t in handoverTabs"
+          :key="t.path"
+          class="subnav-item"
+          :class="{ active: route.path === t.path }"
+          @click="router.push(t.path)"
+        >
+          {{ t.label }}
+        </div>
+      </div>
+      <router-view class="page" />
+    </div>
   </div>
 </template>
 
@@ -111,7 +111,7 @@ body { margin: 0; background: #f5f6f8; color: #303133; font-family: 'PingFang SC
 
 /* 右侧竖向导航 */
 .sidebar {
-  width: 210px; flex-shrink: 0; background: #fff; border-left: 1px solid #ebeef5;
+  width: 210px; flex-shrink: 0; background: #fff; border-right: 1px solid #ebeef5;
   padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0;
   height: 100vh;
 }

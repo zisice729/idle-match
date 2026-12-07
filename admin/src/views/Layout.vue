@@ -1,18 +1,6 @@
 <template>
   <div class="layout">
-    <!-- 主内容区（左） -->
-    <div class="content">
-      <div class="topbar">
-        <span class="crumb">{{ currentLabel }}</span>
-        <div class="topbar-right">
-          <span class="admin-name">{{ adminName }}</span>
-          <el-button link type="danger" @click="logout">退出登录</el-button>
-        </div>
-      </div>
-      <router-view class="page" />
-    </div>
-
-    <!-- 右侧竖向导航栏 -->
+    <!-- 左侧竖向导航栏 -->
     <aside class="sidebar">
       <div class="brand" @click="router.push('/dashboard')">闲置匹配 · 管理端</div>
       <nav class="nav">
@@ -33,6 +21,18 @@
         <div class="role-tip">仅管理员可访问</div>
       </div>
     </aside>
+
+    <!-- 主内容区（右） -->
+    <div class="content">
+      <div class="topbar">
+        <span class="crumb">{{ currentLabel }}</span>
+        <div class="topbar-right">
+          <span class="admin-name">{{ adminName }}</span>
+          <el-button link type="danger" @click="logout">退出登录</el-button>
+        </div>
+      </div>
+      <router-view class="page" />
+    </div>
   </div>
 </template>
 
@@ -102,7 +102,7 @@ body { margin: 0; background: #f5f6f8; color: #303133; font-family: 'PingFang SC
 
 /* 右侧竖向导航 */
 .sidebar {
-  width: 210px; flex-shrink: 0; background: #fff; border-left: 1px solid #ebeef5;
+  width: 210px; flex-shrink: 0; background: #fff; border-right: 1px solid #ebeef5;
   padding: 20px 14px; display: flex; flex-direction: column; position: sticky; top: 0;
   height: 100vh;
 }
