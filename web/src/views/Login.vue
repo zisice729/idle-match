@@ -26,7 +26,7 @@ async function submit() {
 <template>
   <div class="auth-wrap">
     <el-card class="auth-card">
-      <h2 class="title">🎁 拾光集市</h2>
+      <h2 class="title">拾光集市</h2>
       <p class="sub">校园闲置物品语义匹配平台</p>
       <el-form @submit.prevent>
         <el-form-item>

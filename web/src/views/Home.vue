@@ -41,7 +41,7 @@ onMounted(load);
         <el-col v-for="it in items" :key="it.id" :xs="12" :sm="8" :md="6">
           <el-card class="item-card" shadow="hover" @click="router.push(`/items/${it.id}`)">
             <el-image v-if="cover(it)" :src="cover(it)" fit="cover" class="cover" />
-            <div v-else class="cover cover-empty">📦</div>
+            <div v-else class="cover cover-empty">无图片</div>
             <div class="t">{{ it.title }}</div>
             <div class="tags">
               <el-tag size="small" type="primary" effect="plain">{{ it.category }}</el-tag>

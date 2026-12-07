@@ -25,7 +25,6 @@ onMounted(load);
 
 <template>
   <div v-loading="loading">
-    <h2>🤝 交接记录</h2>
     <el-empty v-if="!loading && list.length === 0" description="还没有完成过交换" />
     <el-table v-else :data="list" stripe>
       <el-table-column label="物品" prop="itemTitle" min-width="200" />

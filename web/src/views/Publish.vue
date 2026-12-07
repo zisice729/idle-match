@@ -13,14 +13,15 @@ const result = ref(null);
 
 const CATEGORIES = ['教材', '电子产品', '生活用品', '服饰', '运动用品', '美妆', '其他'];
 
-/** 手动上传：走 /items/upload，POST-only */
+/** 手动上传：走 /items/upload-image（multer 字段名 file），POST-only */
 async function customUpload({ file, onSuccess }) {
   const fd = new FormData();
-  fd.append('image', file);
+  fd.append('file', file);
   try {
-    const data = await api.post('/items/upload', fd);
+    const data = await api.post('/items/upload-image', fd);
     images.value.push(data.url);
     onSuccess(data);
+    ElMessage.success('图片上传成功');
   } catch (e) {
     /* 拦截器已提示 */
   }

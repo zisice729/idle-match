@@ -59,6 +59,22 @@ cd web && npm install && npm run dev      # 用户端 http://localhost:5174
 cd admin && npm install && npm run dev    # 管理端 http://localhost:5173
 ```
 
+### 启用向量召回（可选）
+
+安装 Ollama 并拉取向量模型后，系统自动从"关键词召回"切换为"关键词+向量"混合召回（RRF 融合）：
+
+```bash
+# Windows：解压版 Ollama（程序/模型/数据全部在 D 盘，CPU 模式）
+D:\zhangyubing\Ollama\start-ollama.cmd          # 启动 serve（:11434）
+D:\zhangyubing\Ollama\ollama-d.cmd pull bge-m3  # 首次拉取向量模型（约 1.2GB）
+
+# 为存量物品生成向量（新发布的物品由提取 worker 自动生成）
+cd server && node scripts/backfill-embeddings.js
+```
+
+`server/.env` 中配置：`EMBEDDING_BASE_URL=http://localhost:11434/v1`、`EMBEDDING_MODEL=bge-m3`。
+未配置时自动降级为纯关键词召回，主流程不受影响。
+
 ## 文档
 
 - [开发方案（系统设计 / 数据库 / 接口 / 可靠性 / 测试评估）](docs/开发方案-校园闲置物品语义匹配平台.md)

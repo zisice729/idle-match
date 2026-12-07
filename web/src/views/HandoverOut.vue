@@ -28,7 +28,6 @@ onMounted(load);
 
 <template>
   <div v-loading="loading">
-    <h2>📤 我发起的交换</h2>
     <el-empty v-if="!loading && list.length === 0" description="还没有发起过交换。去「我的需求」查看匹配结果并发起交换吧" />
     <el-card v-for="r in list" :key="r.id" shadow="hover" class="req-card">
       <div class="row">

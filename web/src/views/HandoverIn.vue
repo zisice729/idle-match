@@ -59,7 +59,6 @@ onMounted(load);
 
 <template>
   <div v-loading="loading">
-    <h2>📥 收到的交换请求</h2>
     <el-empty v-if="!loading && list.length === 0" description="暂时没有新的交换请求" />
     <el-card v-for="r in list" :key="r.id" shadow="hover" class="req-card">
       <div class="row">

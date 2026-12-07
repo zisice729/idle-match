@@ -31,7 +31,7 @@ onMounted(async () => {
               <el-image :src="img" fit="cover" style="width: 100%; height: 300px; border-radius: 8px" />
             </el-carousel-item>
           </el-carousel>
-          <div v-else class="no-img">📦 暂无图片</div>
+          <div v-else class="no-img">暂无图片</div>
         </el-col>
         <el-col :md="14">
           <h2 style="margin-top: 0">{{ item.title }}</h2>

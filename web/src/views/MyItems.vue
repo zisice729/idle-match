@@ -46,7 +46,7 @@ onMounted(load);
         <template #default="{ row }">
           <div class="cell-item" @click="router.push(`/items/${row.id}`)">
             <el-image v-if="row.images && row.images.length" :src="row.images[0]" fit="cover" class="thumb" />
-            <div v-else class="thumb thumb-empty">📦</div>
+            <div v-else class="thumb thumb-empty">无图</div>
             <div>
               <div class="t">{{ row.title }}</div>
               <div class="s">{{ row.summary || row.description.slice(0, 30) }}</div>
